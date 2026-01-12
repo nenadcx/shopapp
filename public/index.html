@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Lists</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Auth Section -->
+        <div id="auth-section" class="auth-section">
+            <div class="auth-container">
+                <h1>Shopping Lists</h1>
+                <div id="auth-forms">
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" data-tab="login">Login</button>
+                        <button class="auth-tab" data-tab="signup">Sign Up</button>
+                    </div>
+
+                    <form id="login-form" class="auth-form active">
+                        <input type="email" id="login-email" placeholder="Email" required>
+                        <input type="password" id="login-password" placeholder="Password" required>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </form>
+
+                    <form id="signup-form" class="auth-form">
+                        <input type="email" id="signup-email" placeholder="Email" required>
+                        <input type="password" id="signup-password" placeholder="Password (min 6 chars)" required minlength="6">
+                        <button type="submit" class="btn btn-primary">Sign Up</button>
+                    </form>
+                </div>
+                <div id="auth-error" class="error-message"></div>
+            </div>
+        </div>
+
+        <!-- Main App Section -->
+        <div id="main-section" class="main-section hidden">
+            <header class="header">
+                <h1>Shopping Lists</h1>
+                <div class="header-actions">
+                    <span id="user-email" class="user-email"></span>
+                    <button id="logout-btn" class="btn btn-secondary">Logout</button>
+                </div>
+            </header>
+
+            <div class="container">
+                <!-- Sidebar with Lists -->
+                <aside class="sidebar">
+                    <div class="sidebar-header">
+                        <h2>My Lists</h2>
+                        <button id="add-list-btn" class="btn btn-icon" title="Add New List">+</button>
+                    </div>
+                    <ul id="lists-container" class="lists-container">
+                        <!-- Lists will be populated here -->
+                    </ul>
+                </aside>
+
+                <!-- Main Content Area -->
+                <main class="main-content">
+                    <div id="no-list-selected" class="empty-state">
+                        <p>Select a list or create a new one to get started</p>
+                    </div>
+
+                    <div id="list-content" class="list-content hidden">
+                        <div class="list-header">
+                            <input type="text" id="list-title" class="list-title-input" placeholder="List name">
+                            <button id="delete-list-btn" class="btn btn-danger">Delete List</button>
+                        </div>
+
+                        <form id="add-item-form" class="add-item-form">
+                            <input type="text" id="item-name" placeholder="Item name" required>
+                            <input type="text" id="item-quantity" placeholder="Qty">
+                            <input type="text" id="item-category" placeholder="Category">
+                            <input type="text" id="item-notes" placeholder="Notes">
+                            <button type="submit" class="btn btn-primary">Add Item</button>
+                        </form>
+
+                        <div id="items-container" class="items-container">
+                            <!-- Items will be populated here -->
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+</body>
+</html>
