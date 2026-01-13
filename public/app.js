@@ -1,13 +1,9 @@
 // Supabase configuration - these will need to be set as environment variables
-const SUPABASE_URL = window.location.hostname === 'localhost'
-    ? 'YOUR_SUPABASE_URL'
-    : 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = window.location.hostname === 'localhost'
-    ? 'YOUR_SUPABASE_ANON_KEY'
-    : 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://faizqotfzfnocctbytfc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_h7LiD_aFf8VC23gBQU5-6Q_MYhR6QGC';
 
 // Initialize Supabase client
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // State
 let currentUser = null;
@@ -35,7 +31,7 @@ const itemsContainer = document.getElementById('items-container');
 // Initialize app
 async function init() {
     // Check for existing session
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
     if (session) {
         currentUser = session.user;
         showMainApp();
@@ -45,7 +41,7 @@ async function init() {
     }
 
     // Listen for auth state changes
-    supabase.auth.onAuthStateChange((event, session) => {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
         if (event === 'SIGNED_IN') {
             currentUser = session.user;
             showMainApp();
@@ -91,7 +87,7 @@ loginForm.addEventListener('submit', async (e) => {
     const email = document.getElementById('login-email').value;
     const password = document.getElementById('login-password').value;
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
     if (error) {
         authError.textContent = error.message;
@@ -106,24 +102,21 @@ signupForm.addEventListener('submit', async (e) => {
     const email = document.getElementById('signup-email').value;
     const password = document.getElementById('signup-password').value;
 
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { error } = await supabaseClient.auth.signUp({ email, password });
 
     if (error) {
         authError.textContent = error.message;
-    } else {
-        authError.style.color = 'green';
-        authError.textContent = 'Check your email for confirmation link!';
     }
 });
 
 // Logout
 logoutBtn.addEventListener('click', async () => {
-    await supabase.auth.signOut();
+    await supabaseClient.auth.signOut();
 });
 
 // Lists Functions
 async function loadLists() {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
         .from('lists')
         .select('*')
         .order('created_at', { ascending: false });
@@ -170,7 +163,7 @@ addListBtn.addEventListener('click', async () => {
     const name = prompt('Enter list name:');
     if (!name) return;
 
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
         .from('lists')
         .insert([{ name, user_id: currentUser.id }])
         .select()
@@ -189,7 +182,7 @@ addListBtn.addEventListener('click', async () => {
 listTitle.addEventListener('blur', async () => {
     if (!currentList || listTitle.value === currentList.name) return;
 
-    const { error } = await supabase
+    const { error } = await supabaseClient
         .from('lists')
         .update({ name: listTitle.value })
         .eq('id', currentList.id);
@@ -208,7 +201,7 @@ deleteListBtn.addEventListener('click', async () => {
     if (!currentList) return;
     if (!confirm('Are you sure you want to delete this list?')) return;
 
-    const { error } = await supabase
+    const { error } = await supabaseClient
         .from('lists')
         .delete()
         .eq('id', currentList.id);
@@ -229,7 +222,7 @@ deleteListBtn.addEventListener('click', async () => {
 async function loadItems() {
     if (!currentList) return;
 
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
         .from('items')
         .select('*')
         .eq('list_id', currentList.id)
@@ -296,7 +289,7 @@ addItemForm.addEventListener('submit', async (e) => {
     const category = document.getElementById('item-category').value;
     const notes = document.getElementById('item-notes').value;
 
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
         .from('items')
         .insert([{
             list_id: currentList.id,
@@ -321,7 +314,7 @@ addItemForm.addEventListener('submit', async (e) => {
 });
 
 async function toggleItem(item) {
-    const { error } = await supabase
+    const { error } = await supabaseClient
         .from('items')
         .update({ completed: !item.completed })
         .eq('id', item.id);
@@ -340,7 +333,7 @@ async function toggleItem(item) {
 }
 
 async function deleteItem(item) {
-    const { error } = await supabase
+    const { error } = await supabaseClient
         .from('items')
         .delete()
         .eq('id', item.id);
@@ -361,7 +354,7 @@ async function updateListItemCount() {
     const count = items.filter(i => !i.completed).length;
     currentList.item_count = count;
 
-    await supabase
+    await supabaseClient
         .from('lists')
         .update({ item_count: count })
         .eq('id', currentList.id);
